@@ -251,6 +251,21 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                     type: object
+                  shared_indexing:
+                    description: |-
+                      SharedIndexing overrides the region default for shared indexing on this cluster.
+                      This is used in Qdrant Managed Cloud only. If not set, the region default from the
+                      operator settings applies.
+                    properties:
+                      enabled:
+                        description: |-
+                          Enabled specifies whether shared indexing is enabled for the cluster.
+                          If unset, the region default from the operator settings applies.
+                          If true, the cluster opts in; if false, the cluster opts out.
+                          Even when enabled, the operator turns shared indexing on only for supported
+                          Qdrant versions and when the cluster can run it.
+                        type: boolean
+                    type: object
                   storage:
                     description: Storage specifies the storage configuration for Qdrant.
                     properties:

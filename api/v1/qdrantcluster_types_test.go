@@ -238,6 +238,54 @@ func TestQdrantClusterSpecJSONOmitsUnsetRouting(t *testing.T) {
 	assert.NotContains(t, string(data), "routing")
 }
 
+// TestSharedIndexingGetters pins the three-state contract: unset follows the
+// region default, and an explicit value overrides it in either direction.
+func TestSharedIndexingGetters(t *testing.T) {
+	testCases := []struct {
+		name   string
+		config *QdrantConfiguration
+		def    bool
+		want   bool
+	}{
+		{"nil config follows the default (on)", nil, true, true},
+		{"nil config follows the default (off)", nil, false, false},
+		{"unset section follows the default", &QdrantConfiguration{}, true, true},
+		{"unset enabled follows the default", &QdrantConfiguration{SharedIndexing: &SharedIndexingConfig{}}, true, true},
+		{
+			"false opts out of an enabled default",
+			&QdrantConfiguration{SharedIndexing: &SharedIndexingConfig{Enabled: ptr.To(false)}},
+			true, false,
+		},
+		{
+			"true opts in to a disabled default",
+			&QdrantConfiguration{SharedIndexing: &SharedIndexingConfig{Enabled: ptr.To(true)}},
+			false, true,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.config.GetSharedIndexing().GetEnabled(tc.def))
+		})
+	}
+}
+
+// TestSharedIndexingJSON checks that an unset override stays unset on the
+// wire, and that an explicit false survives a round trip.
+func TestSharedIndexingJSON(t *testing.T) {
+	data, err := json.Marshal(QdrantConfiguration{})
+	assert.NoError(t, err)
+	assert.NotContains(t, string(data), "shared_indexing")
+
+	data, err = json.Marshal(QdrantConfiguration{SharedIndexing: &SharedIndexingConfig{}})
+	assert.NoError(t, err)
+	assert.JSONEq(t, `{"shared_indexing":{}}`, string(data))
+
+	var c QdrantConfiguration
+	assert.NoError(t, json.Unmarshal([]byte(`{"shared_indexing":{"enabled":false}}`), &c))
+	assert.NotNil(t, c.SharedIndexing.Enabled)
+	assert.False(t, c.GetSharedIndexing().GetEnabled(true))
+}
+
 // TestRoutingSpecValidate covers the one combination that is an outage rather
 // than a preference: with both load balancer kinds off, nothing publishes a
 // listener for the cluster.

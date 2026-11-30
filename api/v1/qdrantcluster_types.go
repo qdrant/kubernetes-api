@@ -512,6 +512,11 @@ type QdrantConfiguration struct {
 	// Inference configuration. This is used in Qdrant Managed Cloud only. If not set Inference is not available to this cluster.
 	// +optional
 	Inference *InferenceConfig `json:"inference,omitempty"`
+	// SharedIndexing overrides the region default for shared indexing on this cluster.
+	// This is used in Qdrant Managed Cloud only. If not set, the region default from the
+	// operator settings applies.
+	// +optional
+	SharedIndexing *SharedIndexingConfig `json:"shared_indexing,omitempty"`
 	// Audit specifies the audit logging configuration for Qdrant.
 	// +optional
 	Audit *AuditConfig `json:"audit,omitempty"`
@@ -522,6 +527,26 @@ type InferenceConfig struct {
 	// +kubebuilder:default=false
 	// +optional
 	Enabled bool `json:"enabled"`
+}
+
+// SharedIndexingConfig specifies the per-cluster shared indexing override.
+type SharedIndexingConfig struct {
+	// Enabled specifies whether shared indexing is enabled for the cluster.
+	// If unset, the region default from the operator settings applies.
+	// If true, the cluster opts in; if false, the cluster opts out.
+	// Even when enabled, the operator turns shared indexing on only for supported
+	// Qdrant versions and when the cluster can run it.
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// GetEnabled returns whether shared indexing is enabled for this cluster,
+// falling back to def when the cluster does not override it.
+func (c *SharedIndexingConfig) GetEnabled(def bool) bool {
+	if c == nil || c.Enabled == nil {
+		return def
+	}
+	return *c.Enabled
 }
 
 // AuditRotation specifies the rotation interval for audit log files.
@@ -764,6 +789,13 @@ func (c *QdrantConfiguration) GetStorage() *StorageConfig {
 		return nil
 	}
 	return c.Storage
+}
+
+func (c *QdrantConfiguration) GetSharedIndexing() *SharedIndexingConfig {
+	if c == nil {
+		return nil
+	}
+	return c.SharedIndexing
 }
 
 type QdrantConfigurationCollection struct {

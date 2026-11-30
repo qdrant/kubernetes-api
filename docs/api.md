@@ -1163,6 +1163,7 @@ _Appears in:_
 | `tls` _[QdrantConfigurationTLS](#qdrantconfigurationtls)_ | TLS specifies the TLS configuration for Qdrant. |  | Optional: \{\} <br /> |
 | `storage` _[StorageConfig](#storageconfig)_ | Storage specifies the storage configuration for Qdrant. |  | Optional: \{\} <br /> |
 | `inference` _[InferenceConfig](#inferenceconfig)_ | Inference configuration. This is used in Qdrant Managed Cloud only. If not set Inference is not available to this cluster. |  | Optional: \{\} <br /> |
+| `shared_indexing` _[SharedIndexingConfig](#sharedindexingconfig)_ | SharedIndexing overrides the region default for shared indexing on this cluster.<br />This is used in Qdrant Managed Cloud only. If not set, the region default from the<br />operator settings applies. |  | Optional: \{\} <br /> |
 | `audit` _[AuditConfig](#auditconfig)_ | Audit specifies the audit logging configuration for Qdrant. |  | Optional: \{\} <br /> |
 
 
@@ -1767,6 +1768,22 @@ _Appears in:_
 | --- | --- |
 | `Active` |  |
 | `Disabled` |  |
+
+
+#### SharedIndexingConfig
+
+
+
+SharedIndexingConfig specifies the per-cluster shared indexing override.
+
+
+
+_Appears in:_
+- [QdrantConfiguration](#qdrantconfiguration)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `enabled` _boolean_ | Enabled specifies whether shared indexing is enabled for the cluster.<br />If unset, the region default from the operator settings applies.<br />If true, the cluster opts in; if false, the cluster opts out.<br />Even when enabled, the operator turns shared indexing on only for supported<br />Qdrant versions and when the cluster can run it. |  | Optional: \{\} <br /> |
 
 
 #### SnapshotBackend
