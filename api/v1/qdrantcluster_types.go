@@ -1001,6 +1001,20 @@ type RoutingSpec struct {
 	// region.
 	// +optional
 	Dedicated *bool `json:"dedicated,omitempty"`
+	// AllowedSourceRanges lists the client CIDR ranges that can reach the cluster.
+	// An empty list puts no restriction on source addresses.
+	// A range that covers every address, such as 0.0.0.0/0, also puts no restriction.
+	// While both are set, this field wins over spec.ingress.traefik.allowedSourceRanges.
+	// +optional
+	AllowedSourceRanges []string `json:"allowedSourceRanges,omitempty"`
+}
+
+// GetAllowedSourceRanges returns the client CIDR ranges that can reach the cluster.
+func (r *RoutingSpec) GetAllowedSourceRanges() []string {
+	if r == nil {
+		return nil
+	}
+	return r.AllowedSourceRanges
 }
 
 // Validate rejects routing overrides that would leave the cluster with no path
@@ -1074,10 +1088,14 @@ func (c *NGINXConfig) GetGrpcHost() *string {
 
 type TraefikConfig struct {
 	// AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.
+	//
+	// Deprecated: Use spec.routing.allowedSourceRanges.
 	// +optional
 	AllowedSourceRanges []string `json:"allowedSourceRanges,omitempty"`
 	// EntryPoints is the list of traefik entry points to use for the ingress route.
 	// If nothing is set, it will take the entryPoints configured in the operator config.
+	//
+	// Deprecated: No replacement. Envoy does not use entry points.
 	EntryPoints []string `json:"entryPoints,omitempty"`
 }
 

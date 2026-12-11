@@ -231,6 +231,24 @@ func TestRoutingSpecGetters(t *testing.T) {
 	}
 }
 
+// TestRoutingSpecGetAllowedSourceRanges covers the nil spec: clusters without a
+// routing block are the common case, and the operator reads the field on all of them.
+func TestRoutingSpecGetAllowedSourceRanges(t *testing.T) {
+	var nilSpec *RoutingSpec
+	assert.Nil(t, nilSpec.GetAllowedSourceRanges())
+	assert.Nil(t, (&RoutingSpec{}).GetAllowedSourceRanges())
+	assert.Equal(t, []string{"1.2.3.4/32"}, (&RoutingSpec{AllowedSourceRanges: []string{"1.2.3.4/32"}}).GetAllowedSourceRanges())
+}
+
+// An unset list must not reach the JSON: the operator hashes the spec, and a new
+// empty key would change the hash of every existing cluster.
+func TestRoutingSpecJSONOmitsUnsetAllowedSourceRanges(t *testing.T) {
+	data, err := json.Marshal(RoutingSpec{EnableAccessLog: ptr.To(true)})
+
+	assert.NoError(t, err)
+	assert.NotContains(t, string(data), "allowedSourceRanges")
+}
+
 func TestQdrantClusterSpecJSONOmitsUnsetRouting(t *testing.T) {
 	data, err := json.Marshal(QdrantClusterSpec{})
 
