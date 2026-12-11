@@ -1088,14 +1088,13 @@ func (c *NGINXConfig) GetGrpcHost() *string {
 
 type TraefikConfig struct {
 	// AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.
-	//
-	// Deprecated: Use spec.routing.allowedSourceRanges.
+	// Superseded by spec.routing.allowedSourceRanges, which wins while both are set.
+	// Write both until Traefik is retired.
 	// +optional
 	AllowedSourceRanges []string `json:"allowedSourceRanges,omitempty"`
 	// EntryPoints is the list of traefik entry points to use for the ingress route.
 	// If nothing is set, it will take the entryPoints configured in the operator config.
-	//
-	// Deprecated: No replacement. Envoy does not use entry points.
+	// Only Traefik reads it. It has no replacement, because Envoy does not use entry points.
 	EntryPoints []string `json:"entryPoints,omitempty"`
 }
 

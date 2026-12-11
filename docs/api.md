@@ -1993,8 +1993,8 @@ _Appears in:_
 
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
-| `allowedSourceRanges` _string array_ | AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.<br />Deprecated: Use spec.routing.allowedSourceRanges. |  | Optional: \{\} <br /> |
-| `entryPoints` _string array_ | EntryPoints is the list of traefik entry points to use for the ingress route.<br />If nothing is set, it will take the entryPoints configured in the operator config.<br />Deprecated: No replacement. Envoy does not use entry points. |  |  |
+| `allowedSourceRanges` _string array_ | AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.<br />Superseded by spec.routing.allowedSourceRanges, which wins while both are set.<br />Write both until Traefik is retired. |  | Optional: \{\} <br /> |
+| `entryPoints` _string array_ | EntryPoints is the list of traefik entry points to use for the ingress route.<br />If nothing is set, it will take the entryPoints configured in the operator config.<br />Only Traefik reads it. It has no replacement, because Envoy does not use entry points. |  |  |
 
 
 #### VolumeAttributesClass
