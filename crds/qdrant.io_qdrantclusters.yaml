@@ -677,8 +677,10 @@ spec:
                     description: Traefik specifies the traefik ingress specific configurations.
                     properties:
                       allowedSourceRanges:
-                        description: AllowedSourceRanges specifies the allowed CIDR
-                          source ranges for the ingress.
+                        description: |-
+                          AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.
+                          Superseded by spec.routing.allowedSourceRanges, which wins while both are set.
+                          Write both until Traefik is retired.
                         items:
                           type: string
                         type: array
@@ -686,6 +688,7 @@ spec:
                         description: |-
                           EntryPoints is the list of traefik entry points to use for the ingress route.
                           If nothing is set, it will take the entryPoints configured in the operator config.
+                          Only Traefik reads it. It has no replacement, because Envoy does not use entry points.
                         items:
                           type: string
                         type: array
@@ -903,6 +906,15 @@ spec:
                   cluster. Each field falls back to the operator's region-wide default
                   when it is not set.
                 properties:
+                  allowedSourceRanges:
+                    description: |-
+                      AllowedSourceRanges lists the client CIDR ranges that can reach the cluster.
+                      An empty list puts no restriction on source addresses.
+                      A range that covers every address, such as 0.0.0.0/0, also puts no restriction.
+                      While both are set, this field wins over spec.ingress.traefik.allowedSourceRanges.
+                    items:
+                      type: string
+                    type: array
                   dedicated:
                     description: |-
                       Dedicated indicates the cluster uses (at least one) dedicated loadbalancer.

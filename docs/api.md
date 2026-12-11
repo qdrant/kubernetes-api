@@ -1750,6 +1750,7 @@ _Appears in:_
 | `enableAccessLog` _boolean_ | EnableAccessLog enables the (proxy) access log for this cluster.<br />If unset, the region-wide operator config default applies. |  | Optional: \{\} <br /> |
 | `shared` _boolean_ | Shared indicates the cluster uses (at least one) shared loadbalancer.<br />If unset, the operator default applies, which is currently true for every<br />region. |  | Optional: \{\} <br /> |
 | `dedicated` _boolean_ | Dedicated indicates the cluster uses (at least one) dedicated loadbalancer.<br />If unset, the operator default applies, which is currently false for every<br />region. |  | Optional: \{\} <br /> |
+| `allowedSourceRanges` _string array_ | AllowedSourceRanges lists the client CIDR ranges that can reach the cluster.<br />An empty list puts no restriction on source addresses.<br />A range that covers every address, such as 0.0.0.0/0, also puts no restriction.<br />While both are set, this field wins over spec.ingress.traefik.allowedSourceRanges. |  | Optional: \{\} <br /> |
 
 
 #### ScheduledSnapshotPhase
@@ -1992,8 +1993,8 @@ _Appears in:_
 
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
-| `allowedSourceRanges` _string array_ | AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress. |  | Optional: \{\} <br /> |
-| `entryPoints` _string array_ | EntryPoints is the list of traefik entry points to use for the ingress route.<br />If nothing is set, it will take the entryPoints configured in the operator config. |  |  |
+| `allowedSourceRanges` _string array_ | AllowedSourceRanges specifies the allowed CIDR source ranges for the ingress.<br />Superseded by spec.routing.allowedSourceRanges, which wins while both are set.<br />Write both until Traefik is retired. |  | Optional: \{\} <br /> |
+| `entryPoints` _string array_ | EntryPoints is the list of traefik entry points to use for the ingress route.<br />If nothing is set, it will take the entryPoints configured in the operator config.<br />Only Traefik reads it. It has no replacement, because Envoy does not use entry points. |  |  |
 
 
 #### VolumeAttributesClass
