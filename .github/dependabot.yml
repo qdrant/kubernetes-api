@@ -22,7 +22,9 @@ updates:
           - "patch"
 
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/chart-registry"
     schedule:
       interval: "weekly"
     cooldown:
